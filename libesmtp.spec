@@ -12,6 +12,7 @@ License:	LGPLv2+
 Group:		System/Libraries
 Url:		https://github.com/libesmtp/libESMTP
 Source0:	https://github.com/libesmtp/libESMTP/archive/refs/tags/v%{version}/%{oname}-%{version}.tar.gz
+Patch0:		libesmtp-1.1.0-openssl4.patch
 
 BuildRequires:	meson
 BuildRequires:	libltdl-devel
@@ -57,6 +58,10 @@ if pkg-config openssl ; then
 fi
 
 %build
+# c_std=c11 hides glibc's strlcpy declaration. The meson probe still finds
+# the libc symbol, so the bundled copy is not built and the call is undeclared.
+CFLAGS="%{optflags} -D_DEFAULT_SOURCE"
+export CFLAGS
 %meson
 
 %meson_build

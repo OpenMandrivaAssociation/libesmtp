@@ -1,0 +1,23 @@
+OpenSSL 4 makes ASN1_STRING opaque. Read SAN and subject names through the accessors.
+--- libESMTP-1.1.0/smtp-tls.c.openssl4	2021-06-04 18:18:50.000000000 +0200
++++ libESMTP-1.1.0/smtp-tls.c	2026-12-03 01:03:51.683488510 +0100
+@@ -570,8 +570,8 @@
+ 
+ 	      if (name->type == GEN_DNS)
+ 		{
+-		  const char *ia5str = (const char *) name->d.ia5->data;
+-		  size_t ia5len = name->d.ia5->length;
++		  const char *ia5str = (const char *) ASN1_STRING_get0_data (name->d.ia5);
++		  size_t ia5len = ASN1_STRING_length (name->d.ia5);
+ 
+ 		  hasaltname = 1;
+ 		  if (strlen (ia5str) == ia5len && match_domain (host, ia5str))
+@@ -586,7 +586,7 @@
+ 
+       if (!hasaltname)
+ 	{
+-	  X509_NAME *subj = X509_get_subject_name (cert);
++	  const X509_NAME *subj = X509_get_subject_name (cert);
+ 
+ 	  if (subj != NULL)
+ 	    {
